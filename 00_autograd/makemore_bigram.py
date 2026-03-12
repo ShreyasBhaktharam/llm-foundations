@@ -199,15 +199,41 @@ def bigram_neural_net(words: list[str], stoi: dict, itos: dict,
     
     This should converge to the same solution as counting!
     """
-    # TODO: Implement this (optional, but illuminating)
-    # W = torch.randn((27, 27), requires_grad=True)
-    # 
-    # for epoch in range(num_epochs):
-    #     # Build dataset of (input_char, target_char) pairs
-    #     # Forward: logits = one_hot @ W
-    #     # Loss: cross_entropy(logits, targets)
-    #     # Backward & update
-    pass
+    xs = []
+    ys = []
+
+    W = torch.randn((27, 27), requires_grad=True)
+    for w in words:
+        ch = ['.'] + list(w) + ['.']
+        for ch1, ch2 in zip(ch, ch[1:]):
+            ix1 = stoi[ch1]
+            ix2 = stoi[ch2]
+            xs.append(ix1)
+            ys.append(ix2)
+
+    
+
+    print(f"Dataset size: {len(xs)} bigrams")
+    for epoch in range(num_epochs):
+        epoch_loss = 0.0
+        for i in range(len(xs)):
+            x = torch.zeros(27)
+            x[xs[i]] = 1.0
+            #Forward pass
+            logits = x @ W
+            # probs = logits.softmax(dim=-1)
+            counts = logits.exp()
+            probs = counts / counts.sum()
+            #Loss
+            loss = -torch.log(probs[ys[i]])
+            epoch_loss += loss.item()
+            loss.backward()
+            with torch.no_grad():
+                W.data -= lr * W.grad
+                W.grad = None
+        if epoch % 10 == 0:
+            print(f"epoch {epoch}/{num_epochs}  loss={epoch_loss/len(xs):.4f}")
+    
 
 
 # =============================================================================
@@ -246,7 +272,7 @@ if __name__ == "__main__":
     print(f"\nNegative log likelihood: {nll:.4f}")
     
     # Compare with neural net formulation (optional)
-    # bigram_neural_net(words, stoi, itos)
+    bigram_neural_net(words, stoi, itos)
     
     #print("TODO: Implement the functions above!")
     #print("Download names.txt from: https://github.com/karpathy/makemore/blob/master/names.txt")

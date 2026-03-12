@@ -4,7 +4,7 @@ micrograd - Tiny Autograd Engine
 Following Karpathy's micrograd video.
 Video: https://www.youtube.com/watch?v=VMj-3S1tku0
 
-STATUS: ✅ COMPLETED
+STATUS: ✅ COMPLETED 
 
 This file is a reference/archive of your micrograd implementation.
 If you haven't saved your implementation yet, paste it here!
